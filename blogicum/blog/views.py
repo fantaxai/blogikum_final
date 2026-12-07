@@ -12,6 +12,10 @@ from django.http import Http404
 from .models import Category, Post, Comment
 from .forms import Profile, PostForm, CommentForm
 
+def pag(request, sub_list):
+    paginator = Paginator(sub_list, 10)
+    page_number = request.GET.get('page')
+    return paginator.get_page(page_number)
 
 def index(request):
     post_list = (
@@ -25,9 +29,7 @@ def index(request):
         .order_by('-pub_date')
     )
 
-    paginator = Paginator(post_list, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    page_obj = pag(request, post_list)
 
     return render(request, 'blog/index.html', {'page_obj': page_obj,},)
 
@@ -69,9 +71,7 @@ def category_posts(request, category_slug):
         .order_by('-pub_date')
     )
 
-    paginator = Paginator(post_list, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    page_obj = pag(request, post_list)
 
     return render(
         request,
@@ -93,9 +93,7 @@ def profile(request, username):
             .order_by('-pub_date')
         )
 
-    paginator = Paginator(posts, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    page_obj = pag(request, posts)
     
     context = {
         'profile': profile_user,
